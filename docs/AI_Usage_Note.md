@@ -25,5 +25,4 @@ All code, environment variables, GitHub repository setup, Neon PostgreSQL databa
     - `POST /api/auth/login` (`maitri.joshi@leavedesk.com` / `Maitri@1805`) → `200 OK` (`Maitri Joshi`, `HR_ADMIN`).
     - `GET /api/dashboard` (authenticated) → `200 OK` (`11` employees, `4` departments, `5` pending, `5` approved, `2` rejected, `1` on leave today).
     - `GET /api/employees` (unauthenticated) → `401 Unauthorized`.
-- **Remaining Manual Item:**
-  - 3–5 minute demo screen recording walkthrough of the live application.
+- **Demo Screen Recording:** Completed and shared via Google Drive (`https://drive.google.com/file/d/1nnH7NqdLA7ctFLHSj5c7MT0gd8s62L_q/view?usp=sharing`).

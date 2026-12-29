@@ -8,6 +8,7 @@ LeaveDesk replaces fragmented email threads and spreadsheets with a centralized,
 - **Live Application (Vercel):** https://leavedesk-zjjx.vercel.app
 - **API Health Check:** https://leavedesk-zjjx.vercel.app/api/health
 - **GitHub Repository:** https://github.com/MaitriJoshi1805/leavedesk
+- **Demo Screen Recording:** https://drive.google.com/file/d/1nnH7NqdLA7ctFLHSj5c7MT0gd8s62L_q/view?usp=sharing
 
 ---
 
