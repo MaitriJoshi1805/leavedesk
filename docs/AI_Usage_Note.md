@@ -9,17 +9,21 @@ In line with the assignment guidelines (*"You may use search and AI. Verify anyt
 
 1. **Architecture & Database Planning:** Helping structure the normalized 7-table PostgreSQL schema (`departments`, `users`, `leave_categories`, `leave_balances`, `leave_requests`, `notifications`, `activity_logs`), Prisma ORM relations, SQL `CHECK` constraints, and transaction patterns to avoid double approvals and negative balances.
 2. **Code Scaffolding & UI Implementation:** Assisting with Express.js REST API routes, controllers, Zod validation schemas, JWT/bcrypt authentication, React + Vite + Tailwind CSS pages, reusable UI components, and Recharts dashboards.
-3. **Debugging & Build Checks:** Diagnosing Tailwind CSS build path behavior, npm install-script warnings with Prisma on Node.js 24, and updating the database seed logic to match on `employeeCode` cleanly during re-seeds.
-4. **Documentation Drafting:** Drafting and formatting the Database Schema Explanation PDF, SRS PDF, Local Setup Guide PDF, API Documentation, and README.
+3. **Debugging & Deployment Setup:** Resolving Tailwind CSS build config behavior, Prisma generation on Node.js 24/Vercel, re-seed upsert logic by `employeeCode`, Neon PostgreSQL migration/seeding, and Vercel multi-service `vercel.json` configuration.
+4. **Documentation Drafting:** Drafting and formatting the Database Schema Explanation PDF, SRS PDF, Local Setup Guide PDF, API Documentation, Submission Summary Sheet, and README.
 
-All code, configuration, and environment setup (including PostgreSQL connection setup and custom HR Admin account configuration) were reviewed and kept under version control without exposing secrets.
+All code, environment variables, GitHub repository setup, Neon PostgreSQL database setup, and Vercel production deployment were configured under my own accounts with secrets excluded from Git.
 
 ## Verification Status
 
-- **Completed:**
-  - Backend unit tests for date parsing, weekend-excluded business days, and overlap detection (`npm test` — 3/3 passed).
-  - Backend Express app loading and HTTP smoke tests (`/api/health` 200, protected route 401 guards, invalid login 400 Zod validation, unknown route 404).
+- **Completed & Verified:**
+  - Backend unit tests (`npm test` — 3/3 passed for date parsing, weekend-excluded business days, and overlap detection).
   - Frontend production build (`vite build` — succeeded with compiled Tailwind CSS).
-  - Live PostgreSQL connection, schema seeding (`npm run prisma:seed`), and record verification (`4` departments, `11` users, `4` leave categories, `44` leave balances, `12` leave requests, `5` notifications, `7` activity logs), including bcrypt password verification for HR Admin (`maitri.joshi@leavedesk.com`).
-- **Pending Manual Steps:**
-  - Full interactive browser QA walkthrough across all roles and edge cases, GitHub repository push, Vercel deployment, and demo screen recording.
+  - **Neon PostgreSQL (Singapore):** All migrations (`20261229000000_init`) applied and seeded (`4` departments, `11` users, `4` leave categories, `44` leave balances, `12` leave requests, `5` notifications, `7` activity logs).
+  - **Live Vercel Production Deployment (`https://leavedesk-zjjx.vercel.app`):**
+    - `GET /api/health` → `200 OK` (`{"success":true,"service":"LeaveDesk API","status":"ok"}`).
+    - `POST /api/auth/login` (`maitri.joshi@leavedesk.com` / `Maitri@1805`) → `200 OK` (`Maitri Joshi`, `HR_ADMIN`).
+    - `GET /api/dashboard` (authenticated) → `200 OK` (`11` employees, `4` departments, `5` pending, `5` approved, `2` rejected, `1` on leave today).
+    - `GET /api/employees` (unauthenticated) → `401 Unauthorized`.
+- **Remaining Manual Item:**
+  - 3–5 minute demo screen recording walkthrough of the live application.

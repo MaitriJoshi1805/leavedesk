@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>LeaveDesk — Submission Links &amp; Credentials</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Inter, Arial, sans-serif; color: #1e293b; line-height: 1.5; font-size: 9.8pt; margin: 0; }
+  .cover { background: linear-gradient(135deg, #0f172a 0%, #4338ca 100%); color: #fff; padding: 30px 30px; border-radius: 12px; margin-bottom: 22px; }
+  .badge { display: inline-block; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #fff; font-size: 8pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+  h1 { font-size: 22pt; margin: 0 0 6px 0; }
+  .cover p { margin: 0; color: #e0e7ff; font-size: 10pt; }
+  h2 { font-size: 12.5pt; color: #0f172a; border-bottom: 2px solid #4f46e5; padding-bottom: 4px; margin: 18px 0 10px 0; }
+  .link-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; background: #f8fafc; }
+  .link-card strong { display: block; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 3px; }
+  .link-card a { color: #4338ca; font-weight: 600; font-size: 10pt; text-decoration: none; word-break: break-all; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px 0; font-size: 9pt; }
+  th { background: #0f172a; color: #fff; text-align: left; padding: 7px 10px; }
+  td { border: 1px solid #cbd5e1; padding: 6px 10px; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  code { font-family: Consolas, monospace; font-size: 8.5pt; background: #eef2ff; color: #3730a3; padding: 1px 5px; border-radius: 3px; }
+  .ok { display: inline-block; background: #d1fae5; color: #065f46; font-weight: 700; font-size: 8pt; padding: 2px 8px; border-radius: 999px; }
+  .footer { margin-top: 26px; border-top: 1px solid #cbd5e1; padding-top: 8px; font-size: 8pt; color: #64748b; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="badge">TRANSFORM Solutions (P) Limited — Final Submission Summary</span>
+  <h1>LeaveDesk — Project Links &amp; Access</h1>
+  <p>HRMS Leave Request Management Web Application (React + Express + Prisma + Neon PostgreSQL)</p>
+</div>
+
+<h2>1. Project Links</h2>
+
+<div class="link-card">
+  <strong>Live Deployed Application (Vercel) <span class="ok">Verified Live</span></strong>
+  <a href="https://leavedesk-zjjx.vercel.app">https://leavedesk-zjjx.vercel.app</a>
+</div>
+
+<div class="link-card">
+  <strong>Backend API Health Check</strong>
+  <a href="https://leavedesk-zjjx.vercel.app/api/health">https://leavedesk-zjjx.vercel.app/api/health</a>
+</div>
+
+<div class="link-card">
+  <strong>GitHub Repository (Complete Source Code, README.md &amp; .env.example)</strong>
+  <a href="https://github.com/MaitriJoshi1805/leavedesk">https://github.com/MaitriJoshi1805/leavedesk</a>
+</div>
+
+<div class="link-card">
+  <strong>Demo Screen Recording (3–5 minutes)</strong>
+  <span style="color:#64748b; font-size:9.3pt;">Add Google Drive / Loom / YouTube link here after recording.</span>
+</div>
+
+<h2>2. Demo Login Credentials (Live &amp; Local)</h2>
+<table>
+  <tr><th>Role</th><th>Name</th><th>Department</th><th>Email</th><th>Password</th></tr>
+  <tr><td><strong>HR Admin</strong></td><td>Maitri Joshi</td><td>Human Resources</td><td><code>maitri.joshi@leavedesk.com</code></td><td><code>Maitri@1805</code></td></tr>
+  <tr><td><strong>Manager</strong></td><td>Rohan Mehta</td><td>Engineering</td><td><code>rohan.mehta@leavedesk.com</code></td><td><code>LeaveDesk@2026</code></td></tr>
+  <tr><td><strong>Manager</strong></td><td>Priya Nair</td><td>Operations</td><td><code>priya.nair@leavedesk.com</code></td><td><code>LeaveDesk@2026</code></td></tr>
+  <tr><td><strong>Employee</strong></td><td>Aarav Patel</td><td>Engineering</td><td><code>aarav.patel@leavedesk.com</code></td><td><code>LeaveDesk@2026</code></td></tr>
+  <tr><td><strong>Employee</strong></td><td>Neha Verma</td><td>Engineering</td><td><code>neha.verma@leavedesk.com</code></td><td><code>LeaveDesk@2026</code></td></tr>
+  <tr><td><strong>Employee</strong></td><td>Karan Desai</td><td>Operations</td><td><code>karan.desai@leavedesk.com</code></td><td><code>LeaveDesk@2026</code></td></tr>
+</table>
+
+<h2>3. Included Deliverables in This ZIP</h2>
+<ul>
+  <li><code>SUBMISSION_LINKS.pdf</code> — This summary sheet with live URL, GitHub link, and test credentials</li>
+  <li><code>Database_Schema_Explanation.pdf</code> — Normalized 7-table schema, inline SVG ER diagram, constraints &amp; rationale</li>
+  <li><code>Software_Requirements_Specification.pdf</code> — Scope, RBAC matrix, workflow diagram, FR/NFRs &amp; business rules</li>
+  <li><code>Local_Setup_Guide.pdf</code> — Step-by-step local setup guide with prerequisites, DB setup &amp; troubleshooting</li>
+  <li><code>AI_Usage_Note.md</code> — Transparent disclosure of AI tools used and verification status</li>
+  <li><code>API_Documentation.md</code> — Complete REST API specification</li>
+  <li><code>leavedesk_schema_and_seed.sql</code> — PostgreSQL DDL &amp; reference master data SQL dump</li>
+  <li><code>README.md</code> — Project overview, setup steps, sample credentials &amp; deployment notes</li>
+</ul>
+
+<h2>4. Live Verification Snapshot (Verified Dec 29, 2026)</h2>
+<ul>
+  <li><strong>Health Endpoint:</strong> <code>GET /api/health</code> → <code>200 OK</code></li>
+  <li><strong>Authentication:</strong> <code>POST /api/auth/login</code> (HR Admin) → <code>200 OK</code></li>
+  <li><strong>Protected Route Guard:</strong> <code>GET /api/employees</code> (no token) → <code>401 Unauthorized</code></li>
+  <li><strong>Live Dashboard Counts:</strong> 11 employees · 4 departments · 5 pending · 5 approved · 2 rejected · 1 on leave today</li>
+</ul>
+
+<div class="footer">
+  <span>LeaveDesk HRMS — Submitted by Maitri Joshi</span>
+  <span>TRANSFORM Solutions (P) Limited</span>
+</div>
+</body>
+</html>

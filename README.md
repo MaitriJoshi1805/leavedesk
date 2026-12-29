@@ -4,6 +4,11 @@ A full-stack, production-ready HRMS Leave Request Management web application bui
 
 LeaveDesk replaces fragmented email threads and spreadsheets with a centralized, role-based platform where employees submit leave requests, track real-time balances, and managers/HR administrators review, approve, or reject requests with transactional PostgreSQL integrity.
 
+### Live Deployment & Links
+- **Live Application (Vercel):** https://leavedesk-zjjx.vercel.app
+- **API Health Check:** https://leavedesk-zjjx.vercel.app/api/health
+- **GitHub Repository:** https://github.com/MaitriJoshi1805/leavedesk
+
 ---
 
 ## Tech Stack
@@ -170,7 +175,7 @@ Open `http://localhost:5173` in your browser.
    - Set environment variable: `VITE_API_URL=https://<your-backend-vercel-domain>/api`.
 5. **Update Backend CORS:** Set `FRONTEND_URL` in the backend Vercel project to the live frontend URL and redeploy.
 
-> **Important:** No live deployment URL is claimed in this repository because deployment requires your own GitHub, Neon, and Vercel account credentials.
+> **Note:** Deployed live on Vercel using the root multi-service `vercel.json` configuration (`frontend` Vite SPA + `backend` Express serverless API) connected to Neon PostgreSQL (`ap-southeast-1`, Singapore).
 
 ---
 
