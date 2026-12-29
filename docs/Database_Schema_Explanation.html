@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Database Schema Explanation — LeaveDesk</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Inter, Arial, sans-serif; color: #1e293b; line-height: 1.5; font-size: 10pt; margin: 0; }
+  .cover { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: #fff; padding: 34px 32px; border-radius: 12px; margin-bottom: 24px; }
+  .badge { display: inline-block; background: rgba(99,102,241,0.28); border: 1px solid rgba(165,180,252,0.45); color: #e0e7ff; font-size: 8pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 24pt; margin: 0 0 8px 0; letter-spacing: -0.02em; }
+  .cover p { color: #cbd5e1; margin: 0; font-size: 10.5pt; }
+  .meta-row { display: flex; gap: 24px; margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 8.5pt; color: #e2e8f0; }
+  h2 { font-size: 13.5pt; color: #0f172a; border-bottom: 2px solid #4f46e5; padding-bottom: 4px; margin: 22px 0 10px 0; page-break-after: avoid; }
+  h3 { font-size: 11pt; color: #312e81; margin: 14px 0 6px 0; page-break-after: avoid; }
+  p { margin: 0 0 8px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px 0; font-size: 8.6pt; page-break-inside: avoid; }
+  th { background: #0f172a; color: #ffffff; text-align: left; padding: 6px 8px; font-weight: 600; }
+  td { border: 1px solid #cbd5e1; padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  code { font-family: Consolas, monospace; font-size: 8.2pt; background: #eef2ff; color: #3730a3; padding: 1px 4px; border-radius: 3px; }
+  .pk { color: #b45309; font-weight: 700; }
+  .fk { color: #0369a1; font-weight: 700; }
+  .uq { color: #6d28d9; font-weight: 700; }
+  .diagram-box { border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; padding: 12px; margin: 12px 0 18px 0; page-break-inside: avoid; text-align: center; }
+  ul { margin: 6px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 4px; }
+  .callout { background: #eef2ff; border-left: 4px solid #4f46e5; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 9pt; }
+  .footer { margin-top: 22px; border-top: 1px solid #cbd5e1; padding-top: 8px; font-size: 8pt; color: #64748b; display: flex; justify-content: space-between; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="badge">TRANSFORM Solutions (P) Limited — Technical Deliverable</span>
+  <h1>Database Schema Explanation</h1>
+  <p>LeaveDesk HRMS Leave Request Management System — PostgreSQL &amp; Prisma ORM</p>
+  <div class="meta-row">
+    <div><strong>Version:</strong> 1.0</div>
+    <div><strong>Database Engine:</strong> PostgreSQL 16 (Neon Compatible)</div>
+    <div><strong>ORM:</strong> Prisma ORM v6.6.0</div>
+    <div><strong>Tables:</strong> 7 Normalized Entities</div>
+  </div>
+</div>
+
+<h2>1. Database Overview</h2>
+<p>The LeaveDesk database uses a strictly normalized relational schema (3NF) hosted on <strong>PostgreSQL</strong> and managed through <strong>Prisma ORM</strong>. UUID primary keys are used across all tables to ensure global uniqueness, prevent predictable enumeration attacks, and enable safe distributed or serverless inserts (such as Neon PostgreSQL + Vercel).</p>
+
+<div class="callout">
+  <strong>Core Design Goals:</strong> Zero negative leave balances, prevention of duplicate annual balance records, transactional approval safety against race conditions, strict referential integrity between employees, departments, leave categories, and leave requests, and complete audit logging.
+</div>
+
+<h2>2. Entity-Relationship (ER) Diagram</h2>
+<div class="diagram-box">
+  <svg viewBox="0 0 780 390" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+    <!-- Relationship Lines -->
+    <line x1="170" y1="70" x2="290" y2="70" stroke="#4f46e5" stroke-width="2" />
+    <text x="200" y="63" font-size="9" fill="#312e81" font-weight="600">1 : N (restrict)</text>
+
+    <line x1="395" y1="125" x2="395" y2="175" stroke="#4f46e5" stroke-width="2" />
+    <text x="403" y="154" font-size="9" fill="#312e81" font-weight="600">1 : N (employee)</text>
+
+    <line x1="320" y1="125" x2="120" y2="180" stroke="#0284c7" stroke-width="2" />
+    <text x="165" y="148" font-size="9" fill="#0369a1" font-weight="600">1 : N (balances)</text>
+
+    <line x1="485" y1="75" x2="590" y2="75" stroke="#64748b" stroke-width="1.8" />
+    <text x="513" y="68" font-size="9" fill="#475569" font-weight="600">1 : N</text>
+
+    <line x1="485" y1="108" x2="590" y2="210" stroke="#64748b" stroke-width="1.8" />
+    <text x="538" y="154" font-size="9" fill="#475569" font-weight="600">1 : N</text>
+
+    <line x1="200" y1="315" x2="295" y2="265" stroke="#059669" stroke-width="2" />
+    <text x="205" y="280" font-size="9" fill="#047857" font-weight="600">1 : N</text>
+
+    <line x1="115" y1="295" x2="115" y2="255" stroke="#059669" stroke-width="2" />
+    <text x="122" y="278" font-size="9" fill="#047857" font-weight="600">1 : N</text>
+
+    <!-- Reviewer self-FK dashed -->
+    <path d="M 485 95 C 540 95, 540 240, 495 240" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4,3"/>
+    <text x="502" y="255" font-size="8.5" fill="#b45309">reviewed_by (0..N)</text>
+
+    <!-- departments -->
+    <rect x="20" y="30" width="150" height="82" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <rect x="20" y="30" width="150" height="24" rx="7" fill="#0f172a"/>
+    <text x="95" y="46" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">departments</text>
+    <text x="28" y="68" font-size="8.8" fill="#334155">PK id (UUID)</text>
+    <text x="28" y="82" font-size="8.8" fill="#334155">UQ name, code</text>
+    <text x="28" y="96" font-size="8.8" fill="#334155">description, is_active</text>
+
+    <!-- users -->
+    <rect x="290" y="20" width="195" height="105" rx="8" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+    <rect x="290" y="20" width="195" height="24" rx="7" fill="#4f46e5"/>
+    <text x="387" y="36" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">users</text>
+    <text x="298" y="58" font-size="8.8" fill="#334155">PK id (UUID)</text>
+    <text x="298" y="71" font-size="8.8" fill="#334155">UQ employee_code, email</text>
+    <text x="298" y="84" font-size="8.8" fill="#334155">FK department_id → departments</text>
+    <text x="298" y="97" font-size="8.8" fill="#334155">role (Role ENUM), designation</text>
+    <text x="298" y="110" font-size="8.8" fill="#334155">password_hash, is_active</text>
+
+    <!-- leave_balances -->
+    <rect x="20" y="170" width="185" height="86" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <rect x="20" y="170" width="185" height="24" rx="7" fill="#0284c7"/>
+    <text x="112" y="186" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">leave_balances</text>
+    <text x="28" y="208" font-size="8.8" fill="#334155">PK id (UUID)</text>
+    <text x="28" y="221" font-size="8.8" fill="#334155">FK employee_id, leave_category_id</text>
+    <text x="28" y="234" font-size="8.8" fill="#334155">allocated, used, remaining, year</text>
+    <text x="28" y="247" font-size="8.2" fill="#0369a1" font-weight="600">UQ (emp, cat, year) + CHECK ≥ 0</text>
+
+    <!-- leave_categories -->
+    <rect x="20" y="295" width="185" height="80" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+    <rect x="20" y="295" width="185" height="24" rx="7" fill="#059669"/>
+    <text x="112" y="311" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">leave_categories</text>
+    <text x="28" y="333" font-size="8.8" fill="#334155">PK id (UUID)</text>
+    <text x="28" y="346" font-size="8.8" fill="#334155">UQ name, code</text>
+    <text x="28" y="359" font-size="8.8" fill="#334155">annual_allowance, is_paid, is_active</text>
+
+    <!-- leave_requests -->
+    <rect x="295" y="175" width="200" height="122" rx="8" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+    <rect x="295" y="175" width="200" height="24" rx="7" fill="#4f46e5"/>
+    <text x="395" y="191" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">leave_requests</text>
+    <text x="303" y="213" font-size="8.8" fill="#334155">PK id (UUID), UQ request_code</text>
+    <text x="303" y="226" font-size="8.8" fill="#334155">FK employee_id → users</text>
+    <text x="303" y="239" font-size="8.8" fill="#334155">FK leave_category_id → categories</text>
+    <text x="303" y="252" font-size="8.8" fill="#334155">start_date, end_date, number_of_days</text>
+    <text x="303" y="265" font-size="8.8" fill="#334155">reason, status (LeaveStatus)</text>
+    <text x="303" y="278" font-size="8.8" fill="#334155">FK reviewed_by → users, remark</text>
+
+    <!-- notifications -->
+    <rect x="590" y="30" width="170" height="90" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+    <rect x="590" y="30" width="170" height="24" rx="7" fill="#475569"/>
+    <text x="675" y="46" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">notifications</text>
+    <text x="598" y="68" font-size="8.8" fill="#334155">PK id (UUID)</text>
+    <text x="598" y="81" font-size="8.8" fill="#334155">FK user_id → users</text>
+    <text x="598" y="94" font-size="8.8" fill="#334155">title, message, type</text>
+    <text x="598" y="107" font-size="8.8" fill="#334155">entity_type, entity_id, is_read</text>
+
+    <!-- activity_logs -->
+    <rect x="590" y="185" width="170" height="96" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+    <rect x="590" y="185" width="170" height="24" rx="7" fill="#475569"/>
+    <text x="675" y="201" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">activity_logs</text>
+    <text x="598" y="223" font-size="8.8" fill="#334155">PK id (UUID)</text>
+    <text x="598" y="236" font-size="8.8" fill="#334155">FK actor_id → users (SET NULL)</text>
+    <text x="598" y="249" font-size="8.8" fill="#334155">action, entity_type, entity_id</text>
+    <text x="598" y="262" font-size="8.8" fill="#334155">description, metadata (JSONB)</text>
+  </svg>
+</div>
+
+<h2>3. PostgreSQL Enum Types</h2>
+<table>
+  <tr><th>Enum Name</th><th>Allowed Values</th><th>Purpose</th></tr>
+  <tr><td><code>Role</code></td><td><code>EMPLOYEE</code>, <code>MANAGER</code>, <code>HR_ADMIN</code></td><td>Enforces role-based authorization across API and UI.</td></tr>
+  <tr><td><code>LeaveStatus</code></td><td><code>PENDING</code>, <code>APPROVED</code>, <code>REJECTED</code>, <code>CANCELLED</code></td><td>Tracks full lifecycle of each leave request.</td></tr>
+  <tr><td><code>NotificationType</code></td><td><code>REQUEST_SUBMITTED</code>, <code>REQUEST_APPROVED</code>, <code>REQUEST_REJECTED</code>, <code>REQUEST_CANCELLED</code>, <code>BALANCE_UPDATED</code>, <code>SYSTEM</code></td><td>Categorizes in-app alerts and status updates.</td></tr>
+</table>
+
+<h2 class="page-break">4. Table Specifications</h2>
+
+<h3>4.1 <code>departments</code></h3>
+<table>
+  <tr><th>Column</th><th>Data Type</th><th>Constraints</th><th>Description</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="pk">PK</span></td><td>Unique department identifier.</td></tr>
+  <tr><td><code>name</code></td><td>VARCHAR(100)</td><td><span class="uq">UNIQUE</span>, NOT NULL</td><td>Department display name (e.g., Engineering).</td></tr>
+  <tr><td><code>code</code></td><td>VARCHAR(20)</td><td><span class="uq">UNIQUE</span>, NOT NULL</td><td>Short uppercase code (e.g., ENG, HR, OPS, FIN).</td></tr>
+  <tr><td><code>description</code></td><td>VARCHAR(255)</td><td>NULL</td><td>Optional summary of responsibilities.</td></tr>
+  <tr><td><code>is_active</code></td><td>BOOLEAN</td><td>DEFAULT true, INDEX</td><td>Soft active/inactive flag.</td></tr>
+  <tr><td><code>created_at</code> / <code>updated_at</code></td><td>TIMESTAMP(3)</td><td>NOT NULL</td><td>Audit timestamps.</td></tr>
+</table>
+
+<h3>4.2 <code>users</code></h3>
+<table>
+  <tr><th>Column</th><th>Data Type</th><th>Constraints</th><th>Description</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="pk">PK</span></td><td>Unique employee identifier.</td></tr>
+  <tr><td><code>employee_code</code></td><td>VARCHAR(30)</td><td><span class="uq">UNIQUE</span>, NOT NULL</td><td>Readable code (e.g., LD-1001).</td></tr>
+  <tr><td><code>full_name</code></td><td>VARCHAR(120)</td><td>NOT NULL</td><td>Employee full name.</td></tr>
+  <tr><td><code>email</code></td><td>VARCHAR(150)</td><td><span class="uq">UNIQUE</span>, NOT NULL</td><td>Work email; prevents duplicates.</td></tr>
+  <tr><td><code>password_hash</code></td><td>VARCHAR(255)</td><td>NOT NULL</td><td>bcrypt hash (never exposed via API).</td></tr>
+  <tr><td><code>department_id</code></td><td>UUID</td><td><span class="fk">FK</span> → departments.id (RESTRICT)</td><td>Assigned department.</td></tr>
+  <tr><td><code>designation</code></td><td>VARCHAR(100)</td><td>NOT NULL</td><td>Job title / role label.</td></tr>
+  <tr><td><code>role</code></td><td>Role ENUM</td><td>DEFAULT 'EMPLOYEE', INDEX</td><td>Access control level.</td></tr>
+  <tr><td><code>joining_date</code></td><td>DATE</td><td>NOT NULL</td><td>Employee date of joining.</td></tr>
+  <tr><td><code>is_active</code></td><td>BOOLEAN</td><td>DEFAULT true, INDEX</td><td>Controls account sign-in access.</td></tr>
+  <tr><td><code>created_at</code> / <code>updated_at</code></td><td>TIMESTAMP(3)</td><td>NOT NULL</td><td>Audit timestamps.</td></tr>
+</table>
+
+<h3>4.3 <code>leave_categories</code></h3>
+<table>
+  <tr><th>Column</th><th>Data Type</th><th>Constraints</th><th>Description</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="pk">PK</span></td><td>Unique category identifier.</td></tr>
+  <tr><td><code>name</code></td><td>VARCHAR(80)</td><td><span class="uq">UNIQUE</span>, NOT NULL</td><td>Category name (e.g., Casual Leave).</td></tr>
+  <tr><td><code>code</code></td><td>VARCHAR(20)</td><td><span class="uq">UNIQUE</span>, NOT NULL</td><td>Short policy code (CL, SL, EL, LWP).</td></tr>
+  <tr><td><code>description</code></td><td>VARCHAR(255)</td><td>NULL</td><td>Policy details shown to employees.</td></tr>
+  <tr><td><code>annual_allowance</code></td><td>INTEGER</td><td>CHECK (&gt;= 0), NOT NULL</td><td>Default yearly allocated days.</td></tr>
+  <tr><td><code>is_paid</code></td><td>BOOLEAN</td><td>DEFAULT true</td><td>Indicates paid or unpaid leave.</td></tr>
+  <tr><td><code>is_active</code></td><td>BOOLEAN</td><td>DEFAULT true, INDEX</td><td>Inactive categories cannot be newly selected.</td></tr>
+  <tr><td><code>created_at</code> / <code>updated_at</code></td><td>TIMESTAMP(3)</td><td>NOT NULL</td><td>Audit timestamps.</td></tr>
+</table>
+
+<h3>4.4 <code>leave_balances</code></h3>
+<table>
+  <tr><th>Column</th><th>Data Type</th><th>Constraints</th><th>Description</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="pk">PK</span></td><td>Unique balance record ID.</td></tr>
+  <tr><td><code>employee_id</code></td><td>UUID</td><td><span class="fk">FK</span> → users.id (CASCADE)</td><td>Employee owning the balance.</td></tr>
+  <tr><td><code>leave_category_id</code></td><td>UUID</td><td><span class="fk">FK</span> → leave_categories.id (RESTRICT)</td><td>Associated leave category.</td></tr>
+  <tr><td><code>total_allocated_days</code></td><td>DECIMAL(5,1)</td><td>CHECK (&gt;= 0), NOT NULL</td><td>Annual allotted days.</td></tr>
+  <tr><td><code>used_days</code></td><td>DECIMAL(5,1)</td><td>DEFAULT 0, CHECK (&gt;= 0)</td><td>Approved consumed days.</td></tr>
+  <tr><td><code>remaining_days</code></td><td>DECIMAL(5,1)</td><td>CHECK (&gt;= 0)</td><td>Always equals <code>total_allocated_days - used_days</code>.</td></tr>
+  <tr><td><code>year</code></td><td>INTEGER</td><td>NOT NULL</td><td>Calendar year for balance tracking.</td></tr>
+  <tr><td><code>UNIQUE</code></td><td>Composite</td><td><code>(employee_id, leave_category_id, year)</code></td><td>Prevents duplicate balance records.</td></tr>
+</table>
+
+<h3>4.5 <code>leave_requests</code></h3>
+<table>
+  <tr><th>Column</th><th>Data Type</th><th>Constraints</th><th>Description</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="pk">PK</span></td><td>Unique request ID.</td></tr>
+  <tr><td><code>request_code</code></td><td>VARCHAR(30)</td><td><span class="uq">UNIQUE</span>, NOT NULL</td><td>Human-readable ID (e.g., LR-2026-0001).</td></tr>
+  <tr><td><code>employee_id</code></td><td>UUID</td><td><span class="fk">FK</span> → users.id (CASCADE)</td><td>Requesting employee.</td></tr>
+  <tr><td><code>leave_category_id</code></td><td>UUID</td><td><span class="fk">FK</span> → leave_categories.id (RESTRICT)</td><td>Blocks deletion of referenced categories.</td></tr>
+  <tr><td><code>start_date</code> / <code>end_date</code></td><td>DATE</td><td>CHECK (<code>start_date &lt;= end_date</code>)</td><td>Inclusive leave period (indexed).</td></tr>
+  <tr><td><code>number_of_days</code></td><td>INTEGER</td><td>CHECK (&gt; 0), NOT NULL</td><td>Working days (excludes Sat &amp; Sun).</td></tr>
+  <tr><td><code>reason</code></td><td>TEXT</td><td>NOT NULL</td><td>Mandatory leave justification.</td></tr>
+  <tr><td><code>status</code></td><td>LeaveStatus</td><td>DEFAULT 'PENDING', INDEX</td><td>Request workflow status.</td></tr>
+  <tr><td><code>manager_remark</code></td><td>TEXT</td><td>NULL</td><td>Optional approval/rejection remark.</td></tr>
+  <tr><td><code>reviewed_by</code></td><td>UUID</td><td><span class="fk">FK</span> → users.id (SET NULL)</td><td>Manager/HR Admin who processed request.</td></tr>
+  <tr><td><code>reviewed_at</code></td><td>TIMESTAMP(3)</td><td>NULL</td><td>Timestamp of review decision.</td></tr>
+</table>
+
+<h3>4.6 <code>notifications</code> &amp; 4.7 <code>activity_logs</code></h3>
+<table>
+  <tr><th>Table</th><th>Key Columns</th><th>Purpose &amp; Retention</th></tr>
+  <tr><td><code>notifications</code></td><td><code>id (PK)</code>, <code>user_id (FK)</code>, <code>title</code>, <code>message</code>, <code>type</code>, <code>entity_type</code>, <code>entity_id</code>, <code>is_read</code></td><td>In-app notification feed indexed on <code>(user_id, is_read)</code> for fast unread badge counts.</td></tr>
+  <tr><td><code>activity_logs</code></td><td><code>id (PK)</code>, <code>actor_id (FK SET NULL)</code>, <code>action</code>, <code>entity_type</code>, <code>entity_id</code>, <code>description</code>, <code>metadata (JSONB)</code></td><td>Immutable audit trail of logins, employee updates, balance adjustments, and request decisions.</td></tr>
+</table>
+
+<h2>5. Data Integrity, Constraints &amp; Design Rationale</h2>
+<ul>
+  <li><strong>SQL CHECK Constraints:</strong> In addition to Zod and service-layer validation, database-level constraints guarantee <code>remaining_days &gt;= 0</code>, <code>used_days &gt;= 0</code>, <code>remaining_days = total_allocated_days - used_days</code>, <code>start_date &lt;= end_date</code>, and <code>number_of_days &gt; 0</code>.</li>
+  <li><strong>Atomic Transaction Safety:</strong> Approvals run inside <code>prisma.$transaction</code> with conditional <code>updateMany({ where: { id, status: 'PENDING' } })</code> followed by an atomic balance decrement guarded by <code>remainingDays: { gte: numberOfDays }</code>. This eliminates double-approval and negative-balance race conditions.</li>
+  <li><strong>Restrict Deletes on Master Tables:</strong> Foreign keys from <code>users → departments</code> and <code>leave_requests → leave_categories</code> use <code>ON DELETE RESTRICT</code> so historical leave records are never corrupted.</li>
+  <li><strong>Indexing Strategy:</strong> Composite indexes on <code>(employee_id, year)</code>, <code>(start_date, end_date)</code>, and <code>(user_id, is_read)</code> keep dashboards, overlap detection, and notification polling sub-millisecond.</li>
+</ul>
+
+<div class="footer">
+  <span>LeaveDesk HRMS — Database Schema Explanation</span>
+  <span>TRANSFORM Solutions (P) Limited</span>
+</div>
+</body>
+</html>

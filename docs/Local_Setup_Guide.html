@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Local Setup Guide — LeaveDesk</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Inter, Arial, sans-serif; color: #1e293b; line-height: 1.5; font-size: 9.8pt; margin: 0; }
+  .cover { background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%); color: #fff; padding: 34px 32px; border-radius: 12px; margin-bottom: 24px; }
+  .badge { display: inline-block; background: rgba(56,189,248,0.22); border: 1px solid rgba(186,230,253,0.45); color: #e0f2fe; font-size: 8pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 23pt; margin: 0 0 8px 0; letter-spacing: -0.02em; }
+  .cover p { color: #e2e8f0; margin: 0; font-size: 10.5pt; }
+  h2 { font-size: 13pt; color: #0f172a; border-bottom: 2px solid #0284c7; padding-bottom: 4px; margin: 20px 0 10px 0; page-break-after: avoid; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; font-family: Consolas, monospace; font-size: 8.6pt; overflow-x: auto; line-height: 1.45; margin: 8px 0 12px 0; }
+  code { font-family: Consolas, monospace; font-size: 8.4pt; background: #eef2ff; color: #3730a3; padding: 1px 4px; border-radius: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; font-size: 8.6pt; page-break-inside: avoid; }
+  th { background: #0f172a; color: #fff; text-align: left; padding: 6px 8px; }
+  td { border: 1px solid #cbd5e1; padding: 5px 8px; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .note { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 9pt; }
+  .footer { margin-top: 22px; border-top: 1px solid #cbd5e1; padding-top: 8px; font-size: 8pt; color: #64748b; display: flex; justify-content: space-between; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="badge">TRANSFORM Solutions (P) Limited — Setup Manual</span>
+  <h1>Local Setup Guide</h1>
+  <p>Step-by-step instructions to install, configure, migrate, seed, and run LeaveDesk locally.</p>
+</div>
+
+<h2>1. Prerequisites &amp; Software Versions</h2>
+<table>
+  <tr><th>Software</th><th>Minimum Version</th><th>Notes</th></tr>
+  <tr><td>Node.js</td><td>v18.x+ (tested v24.15.0)</td><td>Download LTS from nodejs.org</td></tr>
+  <tr><td>npm</td><td>v9.x+ (included with Node)</td><td>Used to install frontend &amp; backend packages</td></tr>
+  <tr><td>PostgreSQL</td><td>v14+ (or Neon PostgreSQL)</td><td>Use Neon Cloud, local PostgreSQL, or Docker Compose</td></tr>
+  <tr><td>Git</td><td>v2.30+</td><td>Optional for version control &amp; GitHub deployment</td></tr>
+</table>
+
+<h2>2. Database Configuration (Choose One Option)</h2>
+
+<h3>Option A: Neon PostgreSQL (Recommended — Zero Local DB Install)</h3>
+<ol>
+  <li>Sign up for a free account at <strong>https://neon.tech</strong> and create a project named <code>leavedesk</code>.</li>
+  <li>Copy the connection string shown in the dashboard (e.g., <code>postgresql://user:pass@ep-xyz.region.aws.neon.tech/neondb?sslmode=require</code>).</li>
+</ol>
+
+<h3>Option B: Local PostgreSQL via Docker Compose</h3>
+<pre>cd leavedesk
+docker compose up -d</pre>
+<p>This starts PostgreSQL 16 on port <code>5432</code> with connection string:</p>
+<pre>postgresql://postgres:postgres@localhost:5432/leavedesk?schema=public</pre>
+
+<h3>Option C: Manual SQL Import (Alternative)</h3>
+<p>If you prefer initializing tables directly via <code>psql</code> or pgAdmin, execute <code>docs/leavedesk_schema_and_seed.sql</code>, then run <code>npm run prisma:seed</code> inside <code>backend/</code> to insert bcrypt-hashed demo accounts.</p>
+
+<h2>3. Environment Variables</h2>
+<p>Copy <code>backend/.env.example</code> to <code>backend/.env</code> and fill in your credentials:</p>
+<pre>DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/leavedesk?sslmode=require"
+JWT_SECRET="replace-with-a-strong-random-64-character-secret-key"
+JWT_EXPIRES_IN="7d"
+FRONTEND_URL="http://localhost:5173"
+PORT=5000
+NODE_ENV="development"</pre>
+
+<p>Optionally copy <code>frontend/.env.example</code> to <code>frontend/.env</code>:</p>
+<pre>VITE_API_URL="http://localhost:5000/api"</pre>
+
+<h2 class="page-break">4. Backend Installation, Migration &amp; Seed</h2>
+<pre>cd backend
+npm install
+
+# Generate Prisma Client
+npx prisma generate
+
+# Apply database migrations (creates all 7 tables + CHECK constraints)
+npx prisma migrate deploy
+
+# Seed realistic departments, categories, 11 users, balances &amp; sample requests
+npm run prisma:seed
+
+# Start development server (port 5000)
+npm run dev</pre>
+<div class="note"><strong>Verify Backend:</strong> Open <code>http://localhost:5000/api/health</code> — you should see <code>{"success":true,"service":"LeaveDesk API","status":"ok"}</code>.</div>
+
+<h2>5. Frontend Installation &amp; Startup</h2>
+<pre>cd frontend
+npm install
+
+# Start Vite dev server (port 5173)
+npm run dev</pre>
+<p>Open <strong>http://localhost:5173</strong> in your browser. Vite automatically proxies <code>/api</code> requests to <code>http://localhost:5000</code> during local development.</p>
+
+<h2>6. Sample Local Testing Credentials</h2>
+<p>Created by <code>backend/prisma/seed.js</code>. HR Admin password: <code>Maitri@1805</code>; other demo accounts password: <code>LeaveDesk@2026</code></p>
+<table>
+  <tr><th>Role</th><th>Name</th><th>Department</th><th>Email</th></tr>
+  <tr><td>HR Admin</td><td>Maitri Joshi</td><td>Human Resources</td><td><code>maitri.joshi@leavedesk.com</code></td></tr>
+  <tr><td>Manager</td><td>Rohan Mehta</td><td>Engineering</td><td><code>rohan.mehta@leavedesk.com</code></td></tr>
+  <tr><td>Manager</td><td>Priya Nair</td><td>Operations</td><td><code>priya.nair@leavedesk.com</code></td></tr>
+  <tr><td>Employee</td><td>Aarav Patel</td><td>Engineering</td><td><code>aarav.patel@leavedesk.com</code></td></tr>
+  <tr><td>Employee</td><td>Neha Verma</td><td>Engineering</td><td><code>neha.verma@leavedesk.com</code></td></tr>
+  <tr><td>Employee</td><td>Karan Desai</td><td>Operations</td><td><code>karan.desai@leavedesk.com</code></td></tr>
+</table>
+
+<h2>7. Troubleshooting</h2>
+<table>
+  <tr><th>Issue</th><th>Likely Cause &amp; Resolution</th></tr>
+  <tr><td><code>Can't reach database server</code></td><td>Ensure PostgreSQL/Docker is running, or verify <code>DATABASE_URL</code> includes <code>?sslmode=require</code> for Neon.</td></tr>
+  <tr><td><code>Prisma Client not initialized</code></td><td>Run <code>npx prisma generate</code> inside <code>backend/</code> after installing dependencies.</td></tr>
+  <tr><td><code>CORS policy blocked origin</code></td><td>Confirm <code>FRONTEND_URL</code> in <code>backend/.env</code> matches the exact browser origin (no trailing slash).</td></tr>
+  <tr><td><code>npm install-scripts blocked</code> (npm v12+)</td><td>Run <code>npx prisma generate</code> manually to fetch the Prisma engine binary.</td></tr>
+  <tr><td><code>Port 5000 or 5173 already in use</code></td><td>Stop the existing process or update <code>PORT</code> in <code>backend/.env</code>.</td></tr>
+</table>
+
+<div class="footer">
+  <span>LeaveDesk HRMS — Local Setup Guide</span>
+  <span>TRANSFORM Solutions (P) Limited</span>
+</div>
+</body>
+</html>
