@@ -30,6 +30,13 @@ const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
   .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
+if (process.env.VERCEL_URL) {
+  allowedOrigins.push(`https://${process.env.VERCEL_URL.replace(/\/$/, '')}`);
+}
+if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  allowedOrigins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/\/$/, '')}`);
+}
+
 app.use(
   cors({
     origin(origin, callback) {
